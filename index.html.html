@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Control Acceso Acto - E.E.S. N° 76</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      background: #0F172A;
+      color: #F8FAFC;
+      text-align: center;
+      padding-bottom: 30px;
+    }
+    .topbar {
+      background: #1B365D;
+      padding: 14px 12px;
+      font-weight: 800;
+      font-size: 16px;
+      border-bottom: 2px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-cfg {
+      background: #334155;
+      color: #F8FAFC;
+      border: 1px solid #475569;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .container { max-width: 480px; margin: 0 auto; padding: 14px; }
+    .card-box {
+      background: #1E293B;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    label { display: block; font-size: 12px; color: #94A3B8; margin-bottom: 4px; font-weight: 600; }
+    input[type="text"], input[type="url"] {
+      width: 100%;
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0F172A;
+      color: #FFF;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 800;
+      border: none;
+      border-radius: 10px;
+      color: #FFF;
+      cursor: pointer;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .btn-blue { background: #2563EB; box-shadow: 0 4px 12px rgba(37,99,235,0.4); }
+    .btn-green { background: #059669; }
+    .btn-dark { background: #0F172A; border: 1px solid #475569; }
+    #reader {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      margin-bottom: 10px;
+    }
+    #alerta {
+      display: none;
+      background: #7F1D1D;
+      border: 1px solid #FCA5A5;
+      color: #FEE2E2;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+    #resultado {
+      display: none;
+      padding: 22px 15px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+    .res-SILLA { background: #D97706; color: #FFF; border: 3px solid #FDE68A; }
+    .res-GENERAL { background: #15803D; color: #FFF; border: 3px solid #BBF7D0; }
+    .res-USADO, .res-INVALIDO { background: #B91C1C; color: #FFF; border: 3px solid #FECACA; }
+    .res-titulo { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+    .res-est { font-size: 20px; font-weight: 700; margin: 8px 0; }
+    .res-det { font-size: 15px; opacity: 0.95; }
+    .item-manual {
+      padding: 10px 6px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      gap: 8px;
+    }
+    .btn-in {
+      background: #2563EB;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .badge-ok { color: #34D399; font-size: 12px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>🎓 E.E.S. N° 76 — ESCÁNER QR</span>
+    <button class="btn-cfg" onclick="toggleConfig()">⚙️ Configurar</button>
+  </div>
+
+  <div class="container">
+    <!-- Panel de configuración inicial -->
+    <div id="panel-config" class="card-box">
+      <div style="font-weight:800;font-size:15px;margin-bottom:8px;color:#60A5FA;">🔗 Conexión con la Planilla Google</div>
+      <label>URL de la Aplicación Web (Apps Script):</label>
+      <input type="url" id="api-url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <label>Nombre del Operador / Puerta:</label>
+      <input type="text" id="operador" placeholder="Ej. Puerta 1 - Preceptor" />
+      <button class="btn btn-green" onclick="guardarConfig()">💾 GUARDAR Y CONECTAR</button>
+      <div id="cfg-status" class="badge-ok"></div>
+    </div>
+
+    <div id="alerta"></div>
+
+    <!-- Visor de cámara directo (sin iframe de Google) -->
+    <button id="btn-cam" class="btn btn-blue" onclick="iniciarCamara()">📷 ACTIVAR CÁMARA ESCÁNER</button>
+    <div id="reader"></div>
+
+    <!-- Tarjeta de resultado -->
+    <div id="resultado">
+      <div class="res-titulo" id="r-titulo"></div>
+      <div class="res-est" id="r-est"></div>
+      <div class="res-det" id="r-det"></div>
+      <div class="res-det" id="r-msg" style="margin-top:6px;font-weight:bold;"></div>
+      <button class="btn btn-dark" style="margin-top:16px;" onclick="reiniciarEscaner()">📷 ESCANEAR SIGUIENTE</button>
+    </div>
+
+    <!-- Respaldo manual -->
+    <div class="card-box">
+      <div style="font-weight:700;margin-bottom:8px;font-size:14px;">🔎 Respaldo Manual (sin celular / batería):</div>
+      <input type="text" id="busqueda" placeholder="Escribí apellido o DNI del alumno..." onkeyup="buscar()" />
+      <div id="lista-manual"></div>
+    </div>
+  </div>
+
+  <script>
+    let html5QrCode = null;
+    let camaraActiva = false;
+    let pausado = false;
+
+    // Cargar configuración guardada en el teléfono
+    window.addEventListener('DOMContentLoaded', () => {
+      const URL_FIJA_COLEGIO = 'https://script.google.com/macros/s/AKfycbyhPtWuCF_oXBwJqcNUV6tpLkm5lK4p4p69gc7ydam_CbuozQLAGwIJZ3cP635f5fs/exec';
+const savedUrl = localStorage.getItem('ees76_api_url') || URL_FIJA_COLEGIO;
+      const savedOp = localStorage.getItem('ees76_operador') || '';
+      document.getElementById('api-url').value = savedUrl;
+      document.getElementById('operador').value = savedOp;
+      if (savedUrl) {
+        document.getElementById('panel-config').style.display = 'none';
+      }
+      crearManifestInstalable();
+    });
+
+    function toggleConfig() {
+      const p = document.getElementById('panel-config');
+      p.style.display = (p.style.display === 'none') ? 'block' : 'none';
+    }
+
+    function guardarConfig() {
+      const url = document.getElementById('api-url').value.trim();
+      const op = document.getElementById('operador').value.trim();
+      if (!url.startsWith('https://script.google.com/')) {
+        mostrarAlerta('Pegá la URL completa que empieza con https://script.google.com/macros/s/...');
+        return;
+      }
+      localStorage.setItem('ees76_api_url', url);
+      localStorage.setItem('ees76_operador', op);
+      document.getElementById('alerta').style.display = 'none';
+      document.getElementById('cfg-status').innerText = '✅ Guardado correctamente en este teléfono.';
+      setTimeout(() => {
+        document.getElementById('panel-config').style.display = 'none';
+      }, 800);
+    }
+
+    function mostrarAlerta(msg) {
+      const a = document.getElementById('alerta');
+      a.style.display = 'block';
+      a.innerHTML = msg;
+    }
+
+    function beep(ok) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = ok ? 'sine' : 'sawtooth';
+        osc.frequency.setValueAtTime(ok ? 880 : 220, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (ok ? 0.18 : 0.45));
+      } catch (e) {}
+    }
+
+    async function iniciarCamara() {
+      const apiUrl = localStorage.getItem('ees76_api_url');
+      if (!apiUrl) {
+        document.getElementById('panel-config').style.display = 'block';
+        mostrarAlerta('Primero pegá la URL de Apps Script en ⚙️ Configurar.');
+        return;
+      }
+      const btn = document.getElementById('btn-cam');
+      document.getElementById('alerta').style.display = 'none';
+      btn.innerText = '⏳ Abriendo cámara...';
+
+      try {
+        html5QrCode = new Html5Qrcode('reader');
+        await html5QrCode.start(
+          { facingMode: 'environment' },
+          { fps: 12, qrbox: { width: 240, height: 240 } },
+          procesarCodigo
+        );
+        camaraActiva = true;
+        btn.style.display = 'none';
+      } catch (err) {
+        btn.innerText = '🔄 REINTENTAR CÁMARA';
+        mostrarAlerta('No se pudo abrir la cámara: ' + (err.message || err));
+      }
+    }
+
+    async function llamarAPI(paramsObj) {
+      const apiUrl = localStorage.getItem('ees76_api_url');
+      if (!apiUrl) {
+        mostrarAlerta('Falta configurar la URL de Apps Script (arriba a la derecha en ⚙️).');
+        return null;
+      }
+      const query = new URLSearchParams(paramsObj).toString();
+      const resp = await fetch(apiUrl + '?' + query, { method: 'GET', redirect: 'follow' });
+      return await resp.json();
+    }
+
+    async function procesarCodigo(codigo) {
+      if (pausado) return;
+      pausado = true;
+      if (camaraActiva && html5QrCode) {
+        try { html5QrCode.pause(); } catch (e) {}
+      }
+      const op = localStorage.getItem('ees76_operador') || 'Puerta';
+      try {
+        const res = await llamarAPI({ action: 'validar', codigo: codigo, operador: op });
+        if (res) mostrarResultado(res);
+      } catch (err) {
+        mostrarAlerta('Error de conexión con Google Sheets: ' + err.message);
+        pausado = false;
+      }
+    }
+
+    function mostrarResultado(res) {
+      const box = document.getElementById('resultado');
+      box.className = 'res-' + res.status;
+      box.style.display = 'block';
+      document.getElementById('r-titulo').innerText = res.titulo;
+      document.getElementById('r-est').innerText = res.estudiante;
+      document.getElementById('r-det').innerText = res.detalle;
+      document.getElementById('r-msg').innerText = res.mensaje;
+      beep(res.status === 'SILLA' || res.status === 'GENERAL');
+    }
+
+    function reiniciarEscaner() {
+      document.getElementById('resultado').style.display = 'none';
+      pausado = false;
+      if (camaraActiva && html5QrCode) {
+        try { html5QrCode.resume(); } catch (e) {}
+      }
+    }
+
+    let timer;
+    function buscar() {
+      clearTimeout(timer);
+      const q = document.getElementById('busqueda').value.trim();
+      if (q.length < 3) {
+        document.getElementById('lista-manual').innerHTML = '';
+        return;
+      }
+      timer = setTimeout(async () => {
+        try {
+          const rows = await llamarAPI({ action: 'buscar', q: q });
+          if (!rows) return;
+          const cont = document.getElementById('lista-manual');
+          cont.innerHTML = rows.map(r => `
+            <div class="item-manual">
+              <div>
+                <strong>${r.estudiante}</strong> (${r.curso})<br/>
+                <span style="color:${r.tipo==='SILLA EXCLUSIVA'?'#FBBF24':'#94A3B8'}">${r.tipo}</span> • ${r.nroInv}
+              </div>
+              <div>
+                ${r.estado === 'PENDIENTE'
+                  ? `<button class="btn-in" onclick="procesarCodigo('${r.codigo}')">Ingresar</button>`
+                  : `<span style="color:#F87171;font-weight:bold;">${r.estado}</span>`}
+              </div>
+            </div>
+          `).join('');
+        } catch (err) {
+          mostrarAlerta('Error en búsqueda: ' + err.message);
+        }
+      }, 350);
+    }
+
+    // Genera manifiesto PWA dinámico para permitir "Instalar aplicación" en Android
+    function crearManifestInstalable() {
+      const manifest = {
+        name: "Control Acto EES 76",
+        short_name: "Acto EES 76",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0F172A",
+        theme_color: "#1B365D"
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    }
+  </script>
+</body>
+</html>
