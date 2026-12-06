@@ -150,23 +150,31 @@
   <div class="container">
     <div class="card-box">
       <div style="font-size:14px;color:#94A3B8;margin-bottom:14px;line-height:1.4;">
-        Ingresá el <strong>DNI del estudiante</strong> (sin puntos) y seleccioná su curso para descargar el PDF con las invitaciones individuales.
+        Ingresá el <strong>DNI del estudiante</strong> (sin puntos) y seleccioná su turno y curso para descargar el PDF con las invitaciones individuales.
       </div>
 
       <label for="dni">Número de DNI del Estudiante:</label>
       <input type="text" id="dni" inputmode="numeric" placeholder="Ej. 49200403" />
 
-      <label for="curso">Curso y División:</label>
+      <label for="curso">Turno y Curso:</label>
       <select id="curso">
-        <option value="">-- Seleccioná tu curso --</option>
-        <option value="5to 1ra">5to 1ra</option>
-        <option value="5to 2da">5to 2da</option>
-        <option value="5to 3ra">5to 3ra</option>
-        <option value="5to 4ta">5to 4ta</option>
-        <option value="5to 5ta">5to 5ta</option>
+        <option value="">-- Seleccioná turno y curso --</option>
+        <optgroup label="Turno Mañana (5 entradas)">
+          <option value="Mañana|5to 1ra">Turno Mañana — 5to 1ra</option>
+          <option value="Mañana|5to 2da">Turno Mañana — 5to 2da</option>
+          <option value="Mañana|5to 3ra">Turno Mañana — 5to 3ra</option>
+          <option value="Mañana|5to 4ta">Turno Mañana — 5to 4ta</option>
+          <option value="Mañana|5to 5ta">Turno Mañana — 5to 5ta</option>
+        </optgroup>
+        <optgroup label="Turno Tarde (7 entradas)">
+          <option value="Tarde|5to 1ra">Turno Tarde — 5to 1ra</option>
+          <option value="Tarde|5to 2da">Turno Tarde — 5to 2da</option>
+          <option value="Tarde|5to 3ra">Turno Tarde — 5to 3ra</option>
+          <option value="Tarde|5to 4ta">Turno Tarde — 5to 4ta</option>
+        </optgroup>
       </select>
 
-      <button id="btn-buscar" class="btn btn-blue" onclick="consultarEntradas()">🔎 BUSCAR MIS ENTRADAS</button>
+      <button type="button" id="btn-buscar" class="btn btn-blue" onclick="consultarEntradas()">🔎 BUSCAR MIS ENTRADAS</button>
     </div>
 
     <div id="alerta"></div>
@@ -176,7 +184,7 @@
       <div class="res-nombre" id="r-nombre"></div>
       <div class="res-curso" id="r-curso"></div>
       <div class="res-info" id="r-detalle"></div>
-      <a id="r-link" href="#" target="_blank" class="btn btn-green">📄 ABRIR / DESCARGAR PDF CON QR</a>
+      <a id="r-link" href="#" target="_blank" rel="noopener" class="btn btn-green">📄 ABRIR / DESCARGAR PDF CON QR</a>
     </div>
   </div>
 
@@ -192,7 +200,7 @@
 
     async function consultarEntradas() {
       const dni = document.getElementById('dni').value.replace(/\D/g, '').trim();
-      const curso = document.getElementById('curso').value.trim();
+      const selVal = document.getElementById('curso').value.trim();
       const btn = document.getElementById('btn-buscar');
 
       document.getElementById('alerta').style.display = 'none';
@@ -202,10 +210,16 @@
         mostrarAlerta('⚠️ Por favor ingresá el número de DNI completo (sin puntos).');
         return;
       }
-      if (!curso) {
-        mostrarAlerta('⚠️ Seleccioná el curso del estudiante en el desplegable.');
+      if (!selVal) {
+        mostrarAlerta('⚠️ Seleccioná tu turno y curso en el desplegable.');
         return;
       }
+      if (URL_FIJA_COLEGIO.includes('TU_CODIGO_AQUI')) {
+        mostrarAlerta('⚠️ Falta configurar la URL de Apps Script dentro del archivo descargar.html.');
+        return;
+      }
+
+      const [turno, curso] = selVal.split('|');
 
       btn.disabled = true;
       btn.innerText = '⏳ Buscando entradas...';
@@ -214,6 +228,7 @@
         const params = new URLSearchParams({
           action: 'descargar',
           dni: dni,
+          turno: turno,
           curso: curso
         });
         const resp = await fetch(URL_FIJA_COLEGIO + '?' + params.toString(), {
