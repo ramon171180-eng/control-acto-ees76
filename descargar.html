@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#1B365D" />
+  <title>Descarga de Entradas QR - E.E.S. N° 76</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      background: #0F172A;
+      color: #F8FAFC;
+      text-align: center;
+      padding-bottom: 30px;
+    }
+    .topbar {
+      background: #1B365D;
+      padding: 16px 14px;
+      border-bottom: 2px solid #334155;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .topbar p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #CBD5E1;
+    }
+    .container {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+    .card-box {
+      background: #1E293B;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      text-align: left;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #CBD5E1;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0F172A;
+      color: #FFF;
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 800;
+      border: none;
+      border-radius: 10px;
+      color: #FFF;
+      cursor: pointer;
+      display: block;
+      text-decoration: none;
+      text-align: center;
+    }
+    .btn-blue {
+      background: #2563EB;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+    }
+    .btn-blue:disabled {
+      background: #475569;
+      cursor: not-allowed;
+    }
+    .btn-green {
+      background: #15803D;
+      border: 2px solid #86EFAC;
+      margin-top: 14px;
+      box-shadow: 0 4px 12px rgba(21,128,61,0.4);
+    }
+    #alerta {
+      display: none;
+      background: #7F1D1D;
+      border: 1px solid #FCA5A5;
+      color: #FEE2E2;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      text-align: left;
+      line-height: 1.4;
+    }
+    #resultado {
+      display: none;
+      background: #1E293B;
+      border: 2px solid #22C55E;
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: left;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .res-badge {
+      display: inline-block;
+      background: #15803D;
+      color: #DCFCE7;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .res-nombre {
+      font-size: 19px;
+      font-weight: 800;
+      color: #FFF;
+      margin-bottom: 4px;
+    }
+    .res-curso {
+      font-size: 14px;
+      color: #94A3B8;
+      margin-bottom: 10px;
+    }
+    .res-info {
+      background: #0F172A;
+      border-left: 4px solid #F59E0B;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #E2E8F0;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>🎓 E.E.S. N° 76 «COLEGIO NACIONAL»</h1>
+    <p>Portal de Descarga de Entradas QR — Acto Académico 2026</p>
+  </div>
+
+  <div class="container">
+    <div class="card-box">
+      <div style="font-size:14px;color:#94A3B8;margin-bottom:14px;line-height:1.4;">
+        Ingresá el <strong>DNI del estudiante</strong> (sin puntos) y seleccioná su curso para descargar el PDF con las invitaciones individuales.
+      </div>
+
+      <label for="dni">Número de DNI del Estudiante:</label>
+      <input type="text" id="dni" inputmode="numeric" placeholder="Ej. 49200403" />
+
+      <label for="curso">Curso y División:</label>
+      <select id="curso">
+        <option value="">-- Seleccioná tu curso --</option>
+        <option value="5to 1ra">5to 1ra</option>
+        <option value="5to 2da">5to 2da</option>
+        <option value="5to 3ra">5to 3ra</option>
+        <option value="5to 4ta">5to 4ta</option>
+        <option value="5to 5ta">5to 5ta</option>
+      </select>
+
+      <button id="btn-buscar" class="btn btn-blue" onclick="consultarEntradas()">🔎 BUSCAR MIS ENTRADAS</button>
+    </div>
+
+    <div id="alerta"></div>
+
+    <div id="resultado">
+      <span class="res-badge">✅ ENTRADAS HABILITADAS</span>
+      <div class="res-nombre" id="r-nombre"></div>
+      <div class="res-curso" id="r-curso"></div>
+      <div class="res-info" id="r-detalle"></div>
+      <a id="r-link" href="#" target="_blank" class="btn btn-green">📄 ABRIR / DESCARGAR PDF CON QR</a>
+    </div>
+  </div>
+
+  <script>
+    // IMPORTANTE: Pegá acá adentro tu URL de Apps Script terminada en /exec
+    const URL_FIJA_COLEGIO = 'https://script.google.com/macros/s/AKfycbyhPtWuCF_oXBwJqcNUV6tpLkm5lK4p4p69gc7ydam_CbuozQLAGwIJZ3cP635f5fs/exec';
+
+    function mostrarAlerta(msg) {
+      const a = document.getElementById('alerta');
+      a.style.display = 'block';
+      a.innerHTML = msg;
+    }
+
+    async function consultarEntradas() {
+      const dni = document.getElementById('dni').value.replace(/\D/g, '').trim();
+      const curso = document.getElementById('curso').value.trim();
+      const btn = document.getElementById('btn-buscar');
+
+      document.getElementById('alerta').style.display = 'none';
+      document.getElementById('resultado').style.display = 'none';
+
+      if (dni.length < 7) {
+        mostrarAlerta('⚠️ Por favor ingresá el número de DNI completo (sin puntos).');
+        return;
+      }
+      if (!curso) {
+        mostrarAlerta('⚠️ Seleccioná el curso del estudiante en el desplegable.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = '⏳ Buscando entradas...';
+
+      try {
+        const params = new URLSearchParams({
+          action: 'descargar',
+          dni: dni,
+          curso: curso
+        });
+        const resp = await fetch(URL_FIJA_COLEGIO + '?' + params.toString(), {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const data = await resp.json();
+
+        if (!data.ok) {
+          mostrarAlerta('⚠️ ' + data.mensaje);
+        } else {
+          const gral = Number(data.cupo) - 2;
+          document.getElementById('r-nombre').innerText = data.estudiante;
+          document.getElementById('r-curso').innerText = data.curso;
+          document.getElementById('r-detalle').innerHTML =
+            `Tu archivo incluye <strong>${data.cupo} entradas individuales</strong>:<br/>` +
+            `• <strong>2 Sillas Exclusivas</strong> (Sector Preferencial)<br/>` +
+            `• <strong>${gral} Entradas Generales</strong><br/><br/>` +
+            `<em>Recordá sacarle captura a cada QR y enviar uno distinto a cada invitado.</em>`;
+          document.getElementById('r-link').href = data.link;
+          document.getElementById('resultado').style.display = 'block';
+        }
+      } catch (err) {
+        mostrarAlerta('❌ Error de conexión con el servidor. Intentá nuevamente en unos segundos.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '🔎 BUSCAR MIS ENTRADAS';
+      }
+    }
+  </script>
+</body>
+</html>
